@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>측량및지형공간정보기사 필기 CBT 마스터</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax for LaTeX Rendering -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap');
+        body { font-family: 'Pretendard', sans-serif; background-color: #f8fafc; }
+        .glass-morphism { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .concept-card:hover { transform: translateY(-2px); transition: all 0.2s ease; }
+        .formula-box { background: #f1f5f9; border-left: 4px solid #2563eb; padding: 1rem; margin: 0.5rem 0; font-family: 'Courier New', Courier, monospace; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass-morphism border-b border-slate-200 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="bg-blue-600 text-white p-2 rounded-lg">
+                <i class="fas fa-compass fa-lg"></i>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900">필기 CBT <span class="text-blue-600">Perfect</span></h1>
+        </div>
+        <div class="flex gap-1 md:gap-4 overflow-x-auto no-scrollbar">
+            <button onclick="switchTab('dashboard')" class="nav-btn px-3 py-2 rounded-md transition-all font-medium text-blue-600 bg-blue-50" id="btn-dashboard">홈</button>
+            <button onclick="switchTab('tips')" class="nav-btn px-3 py-2 rounded-md transition-all font-medium text-slate-600 hover:bg-slate-100" id="btn-tips">필기꿀팁</button>
+            <button onclick="switchTab('concept')" class="nav-btn px-3 py-2 rounded-md transition-all font-medium text-slate-600 hover:bg-slate-100" id="btn-concept">필기이론</button>
+            <button onclick="switchTab('study')" class="nav-btn px-3 py-2 rounded-md transition-all font-medium text-slate-600 hover:bg-slate-100" id="btn-study">문제풀이</button>
+            <button onclick="switchTab('notes')" class="nav-btn px-3 py-2 rounded-md transition-all font-medium text-slate-600 hover:bg-slate-100" id="btn-notes">오답노트</button>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto p-6 mt-4">
+        
+        <!-- Tab: Dashboard -->
+        <section id="tab-dashboard" class="space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <p class="text-slate-500 text-sm mb-1">전체 진행률</p>
+                    <h3 class="text-3xl font-bold" id="stat-total-progress">0%</h3>
+                    <div class="w-full bg-slate-100 h-2 rounded-full mt-3">
+                        <div id="bar-total-progress" class="bg-blue-500 h-2 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <p class="text-slate-500 text-sm mb-1">푼 문제 수</p>
+                    <h3 class="text-3xl font-bold" id="stat-solved-count">0 / 5,000</h3>
+                    <p class="text-xs text-slate-400 mt-3">누적 학습량</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <p class="text-slate-500 text-sm mb-1">합격 가능성</p>
+                    <h3 class="text-3xl font-bold text-green-600" id="stat-accuracy">0%</h3>
+                    <p class="text-xs text-slate-400 mt-3">정답률 기준</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <p class="text-slate-500 text-sm mb-1">집중 복습</p>
+                    <h3 class="text-3xl font-bold text-red-500" id="stat-wrong-count">0</h3>
+                    <p class="text-xs text-slate-400 mt-3">오답노트 문항</p>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-bold mb-4">과목별 필기 준비도</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="subject-cards"></div>
+            </div>
+        </section>
+
+        <!-- Tab: Tips (필기 특화) -->
+        <section id="tab-tips" class="hidden space-y-6">
+            <div class="bg-indigo-600 text-white p-8 rounded-3xl shadow-xl shadow-indigo-100">
+                <h2 class="text-3xl font-bold mb-2">필기 합격 패스 꿀팁 🎯</h2>
+                <p class="text-indigo-100">평균 60점, 과락 40점 방지를 위한 전략적 학습 가이드입니다.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="text-lg font-bold mb-4 text-indigo-600"><i class="fas fa-check-double mr-2"></i>필기 과목별 공략법</h3>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-slate-50 rounded-xl">
+                            <p class="font-bold text-sm mb-1">1·2과목 (측량/응용)</p>
+                            <p class="text-xs text-slate-600 italic">공식 암기 필수! 계산기 숙련도가 곧 시간 단축입니다. 기각식, 수준측량 오차 등 정형화된 문제가 70% 이상입니다.</p>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl">
+                            <p class="font-bold text-sm mb-1">3·4과목 (GIS/사진)</p>
+                            <p class="text-xs text-slate-600 italic">용어 싸움입니다. 벡터/래스터 비교, 항공사진 기하학적 특성을 그림으로 이해하면 암기량이 절반으로 줍니다.</p>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl">
+                            <p class="font-bold text-sm mb-1">5과목 (법규)</p>
+                            <p class="text-xs text-slate-600 italic">숫자와 주체를 매칭하세요. 예를 들어 기본측량은 '국토지리정보원장', 벌금은 '2년/2천만' 등 짝을 지어 외웁니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="text-lg font-bold mb-4 text-indigo-600"><i class="fas fa-edit mr-2"></i>CBT 실전 응시 팁</h3>
+                    <ul class="space-y-3 text-slate-600 text-sm">
+                        <li class="flex items-start gap-3"><i class="fas fa-1 text-xs bg-indigo-100 text-indigo-600 p-1.5 rounded-full mt-0.5"></i> 모르는 문제는 체크만 하고 넘기기 (CBT 북마크 기능 활용)</li>
+                        <li class="flex items-start gap-3"><i class="fas fa-2 text-xs bg-indigo-100 text-indigo-600 p-1.5 rounded-full mt-0.5"></i> 단위 변환 실수 방지 (m인지 mm인지 끝까지 확인)</li>
+                        <li class="flex items-start gap-3"><i class="fas fa-3 text-xs bg-indigo-100 text-indigo-600 p-1.5 rounded-full mt-0.5"></i> 계산 결과가 보기에 없다면 역산해보기</li>
+                        <li class="flex items-start gap-3"><i class="fas fa-4 text-xs bg-indigo-100 text-indigo-600 p-1.5 rounded-full mt-0.5"></i> 법규 과목은 기출문제 답항이 그대로 나오는 경우가 많음</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab: Concept (필기 전체 이론 보강) -->
+        <section id="tab-concept" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold">필기 전과목 핵심 요약집</h2>
+                    <p class="text-slate-500 text-sm">필기 시험에 반복 출제되는 공식과 이론을 완벽히 정리했습니다.</p>
+                </div>
+                <div class="flex gap-2 overflow-x-auto no-scrollbar w-full md:w-auto">
+                    <button onclick="filterConcept(1)" class="concept-filter-btn px-4 py-2 rounded-full bg-blue-600 text-white text-sm font-semibold" data-id="1">1과목</button>
+                    <button onclick="filterConcept(2)" class="concept-filter-btn px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-sm font-semibold" data-id="2">2과목</button>
+                    <button onclick="filterConcept(3)" class="concept-filter-btn px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-sm font-semibold" data-id="3">3과목</button>
+                    <button onclick="filterConcept(4)" class="concept-filter-btn px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-sm font-semibold" data-id="4">4과목</button>
+                    <button onclick="filterConcept(5)" class="concept-filter-btn px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-sm font-semibold" data-id="5">5과목</button>
+                </div>
+            </div>
+            <div id="concept-content" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        </section>
+
+        <!-- Tab: Study -->
+        <section id="tab-study" class="hidden">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 min-h-[600px] flex flex-col">
+                <div class="p-6 border-b bg-slate-50 flex justify-between items-center">
+                    <span id="study-subject-name" class="font-bold text-blue-600">과목을 선택하세요</span>
+                    <span id="study-progress-text" class="text-slate-400 text-sm">0 / 1000</span>
+                </div>
+                <div class="flex-1 p-8 overflow-y-auto" id="study-container">
+                    <div id="subject-selector" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    <div id="question-display" class="hidden space-y-6">
+                        <div id="q-text" class="text-xl font-semibold leading-relaxed"></div>
+                        <div id="q-options" class="grid grid-cols-1 gap-3"></div>
+                        <div id="q-explanation" class="hidden p-6 bg-amber-50 border border-amber-100 rounded-xl">
+                            <p class="font-bold text-amber-800 mb-2">필기 핵심 풀이</p>
+                            <p id="explanation-text" class="text-amber-900"></p>
+                        </div>
+                    </div>
+                </div>
+                <div id="study-footer" class="p-6 border-t flex justify-between hidden">
+                    <button onclick="prevQuestion()" class="px-6 py-2 border rounded-lg hover:bg-slate-50">이전</button>
+                    <div class="flex gap-2">
+                        <button onclick="checkAnswer()" class="px-8 py-2 bg-blue-600 text-white rounded-lg font-bold">정답 확인</button>
+                        <button onclick="nextQuestion()" class="px-6 py-2 bg-slate-800 text-white rounded-lg">다음</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab: Notes -->
+        <section id="tab-notes" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">필기 오답 클리닉 <span id="note-count" class="text-red-500">0</span></h2>
+                <button onclick="clearNotes()" class="text-sm text-slate-500 hover:text-red-600 font-medium">전체 초기화</button>
+            </div>
+            <div id="notes-container" class="space-y-4"></div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- Extensive Theory Data (필기 기준) ---
+        const CONCEPT_DATA = {
+            1: [
+                { category: "측량학 기초", title: "지구의 형상과 지오이드", details: "지구는 단순한 구가 아닌 회전타원체입니다. 여기서 지오이드는 중력의 방향에 수직인 등포텐셜면으로, 평균 해수면을 육지까지 연장한 가상의 면입니다. 표고(높이) 측정의 기준면이 바로 이 지오이드입니다.", formula: "지반고(H) = 기계고 - 전시(F.S)" },
+                { category: "오차론", title: "오차의 종류와 특징", details: "정오차는 원인이 명확하여 수식으로 보정이 가능하지만, 우연오차는 원인을 알 수 없어 확률 통계적(최소제곱법)으로 처리해야 합니다. 과실은 측량자의 실수이므로 오차에 포함되지 않습니다.", formula: "최확치(M) = $\\frac{\\sum WX}{\\sum W}$ (W: 경중률)" },
+                { category: "수준측량", title: "야장 기입법과 오차 보정", details: "승강식 야장은 전시와 후시의 차이를 기록하고, 기고식 야장은 기계의 높이를 기준으로 합니다. 양차(곡률 오차와 굴절 오차의 합) 보정은 장거리 측량에서 필수입니다.", formula: "양차(K) = $0.0675D^2$ (D: 거리km)" },
+                { category: "각측량", title: "배각법과 기계 오차 제거", details: "수평각 관측 시 기계 오차를 없애기 위해 정반 관측(망원경을 180도 회전)을 수행합니다. 배각법은 각을 여러 번 더해 관측하여 정밀도를 높이는 방법입니다.", formula: "내각의 합 = $180^\circ(n-2)$" },
+                { category: "트래버스 측량", title: "폐합 오차와 조정", details: "출발점으로 다시 돌아왔을 때 발생하는 위치 오차를 폐합 오차라고 합니다. 각 측선의 길이에 비례하여 오차를 배분하는 컴퍼스 법칙이 주로 쓰입니다.", formula: "폐합비 = $\\frac{\\text{폐합 오차}}{\\text{전체 거리}}$" }
+            ],
+            2: [
+                { category: "노선측량", title: "원곡선의 3요소", details: "도로나 철도를 설계할 때 반지름 R인 원곡선은 필수입니다. 접선길이(TL), 외할(E), 곡선길이(L) 계산 문제가 거의 매년 나옵니다. 계산기 사용법을 익히세요.", formula: "TL = $R \\tan \\frac{I}{2}$, L = $R \\cdot I_{rad}$" },
+                { category: "완화곡선", title: "클로소이드와 캔트", details: "직선에서 곡선으로 들어갈 때 원심력이 급격히 변하는 것을 막기 위해 설치합니다. 캔트는 곡선 외측을 높게 설계하여 탈선을 방지하는 높이 차이입니다.", formula: "캔트(C) = $\\frac{GV^2}{127R}$" },
+                { category: "종단/횡단 측량", title: "토공량 산정 원리", details: "공사 구간의 흙깎기나 흙쌓기 양을 구합니다. 양단면평균법은 간단하지만 오차가 있고, 심프슨 법칙은 곡선 구간에서 매우 정밀합니다.", formula: "양단면평균법 $V = \\frac{A_1+A_2}{2}L$" },
+                { category: "면적 계산", title: "심프슨 제1법칙", details: "지거(거리)가 일정할 때 곡선 부분의 면적을 구하는 가장 대표적인 공식입니다. 항의 개수가 반드시 홀수여야 합니다.", formula: "A = $\\frac{h}{3}(y_0 + 4y_1 + 2y_2 + \\dots + y_n)$" },
+                { category: "터널/수중 측량", title: "심수 측량", details: "하천이나 바다 밑의 지형을 측정합니다. 초음파 수심 측정기(음향측심기)를 주로 사용하며, 수위의 변화를 고려해야 합니다.", formula: "수심(d) = $\\frac{1}{2}vt$ (v: 음속)" }
+            ],
+            3: [
+                { category: "GIS 기초", title: "벡터와 래스터 모델", details: "벡터는 점, 선, 면으로 좌표를 정확히 표현하고, 래스터는 격자(Pixel)로 이미지를 표현합니다. 벡터는 위상 분석에 유리하고, 래스터는 데이터 구조가 단순하여 연산이 빠릅니다.", formula: "V - E + F = 2 (오일러 공식)" },
+                { category: "위성측위(GNSS)", title: "GPS 위치 결정 원리", details: "최소 4개의 위성 신호를 받아야 3차원 위치(X, Y, Z)와 시계 오차를 해결할 수 있습니다. DGPS는 기준국을 통해 오차를 보정하여 정밀도를 높입니다.", formula: "DOP 가 작을수록 위성 배치가 좋아 정밀함" },
+                { category: "데이터 분석", title: "중첩 분석(Overlay)", details: "여러 레이어(지도)를 겹쳐서 새로운 정보를 추출합니다. 적합지 분석(예: 병원 부지 선정)에 가장 많이 쓰이는 기법입니다.", formula: "불 연산: AND, OR, NOT" },
+                { category: "좌표계", title: "투영법(Projection)", details: "둥근 지구를 평면 지도로 옮기면 왜곡이 발생합니다. 우리나라는 TM(횡단 메르카토르) 투영법을 사용하여 거점별 평면 직교 좌표계를 사용합니다.", formula: "세계측지계: GRS80 타원체 사용" },
+                { category: "원격탐측 응용", title: "위상 관계", details: "공간 객체들 사이의 인접성, 연결성, 포함 관계를 말합니다. 지도를 단순한 그림이 아닌 지능형 데이터로 만드는 핵심 요소입니다.", formula: "위상(Topology) = 데이터 연결성" }
+            ],
+            4: [
+                { category: "사진측량 기초", title: "중심투영과 지도의 차이", details: "항공사진은 중심투영 방식으로 렌즈 중심을 통해 상이 맺히므로 왜곡이 발생합니다. 반면 지도는 모든 곳을 위에서 수직으로 본 정사투영 방식입니다.", formula: "축척(S) = $\\frac{f}{H-h}$" },
+                { category: "기복변위", title: "높이 차에 의한 왜곡", details: "지표면의 고저차 때문에 사진의 중심에서 외곽으로 갈수록 건물이 누워 보이는 현상입니다. 이 변위량을 통해 건물의 높이를 역산할 수 있습니다.", formula: "$\\Delta r = \\frac{rh}{H}$" },
+                { category: "입체시", title: "시차와 종중복도", details: "두 눈으로 보듯 두 장의 사진이 겹쳐야 입체적으로 보입니다. 그래서 촬영 시 60% 정도 겹치게 찍는데 이를 종중복도라고 합니다.", formula: "표준 중복도: 종(60%), 횡(30%)" },
+                { category: "식생지수(NDVI)", title: "식물 활력도 분석", details: "식물은 적색광은 흡수하고 근적외선은 강하게 반사합니다. 이 차이를 이용하여 산림의 건강 상태를 수치화한 것이 NDVI입니다.", formula: "NDVI = $\\frac{NIR - RED}{NIR + RED}$" },
+                { category: "해상도", title: "공간/분광 해상도", details: "공간 해상도는 픽셀 한 변의 실제 크기(예: 1m급)를 말하고, 분광 해상도는 센서가 감지할 수 있는 파장대의 세밀함을 뜻합니다.", formula: "해상도가 높을수록 정밀한 판독 가능" }
+            ],
+            5: [
+                { category: "관계법규", title: "공간정보법의 목적", details: "측량의 기준과 절차를 정하여 국토의 효율적 관리와 안전을 도모합니다. 기본측량, 공공측량, 일반측량 등으로 구분됩니다.", formula: "법 제1조: 측량의 기준 및 절차 규정" },
+                { category: "측량업 등록", title: "업종별 등록 기준", details: "지형공간정보업, 측지측량업 등을 하려면 자본금, 기술 인력(기사 등), 장비 기준을 충족하여 등록해야 합니다.", formula: "등록 주체: 시·도지사 또는 국토원장" },
+                { category: "기술자 자격", title: "측량기술자의 의무", details: "기술자는 측량 성과를 거짓으로 작성해서는 안 되며, 자격증을 대여해서도 안 됩니다. 위반 시 자격 취소나 정지 처분을 받습니다.", formula: "벌칙: 1년 이하 징역 / 1천만원 이하 벌금 등" },
+                { category: "성과 심사", title: "공공측량 성과 심사", details: "공공측량을 마치면 그 결과가 정확한지 전문 기관으로부터 성과 심사를 받아야 합니다. 그래야 공식적인 지도로 사용될 수 있습니다.", formula: "심사 기관: 공간정보산업진흥원 등" },
+                { category: "부정 행위 벌칙", title: "가장 무거운 처벌", details: "기본측량 성과를 해치거나 측량 표지를 무단으로 이전·훼손하는 행위는 엄중히 처벌받습니다.", formula: "최고 형량: 2년 이하 징역 / 2천만원 이하 벌금" }
+            ]
+        };
+
+        const SUBJECTS = [
+            { id: 1, name: "측량학", total: 1000 },
+            { id: 2, name: "응용측량", total: 1000 },
+            { id: 3, name: "지형공간정보", total: 1000 },
+            { id: 4, name: "사진측량 및 원격탐측", total: 1000 },
+            { id: 5, name: "측량관계법규", total: 1000 }
+        ];
+
+        const QUESTION_BANK = {
+            1: [{ id: 101, q: "우리나라 국가기준점 표고의 기준이 되는 곳은?", options: ["인천 평균해수면", "부산 평균해수면", "목포 평균해수면", "독도 평균해수면"], answer: 0, explanation: "인천항의 평균 해수면을 0.000m의 기준으로 정하고 인하대학교 내에 수준원점을 설치했습니다." }],
+            2: [{ id: 201, q: "원곡선의 반지름이 200m이고 교각이 60도일 때 접선길이는 약 얼마인가?", options: ["115.5m", "100.0m", "150.0m", "200.0m"], answer: 0, explanation: "TL = R * tan(I/2) = 200 * tan(30) = 200 * 0.5774 = 115.47m입니다." }],
+            3: [{ id: 301, q: "래스터 데이터 구조와 비교한 벡터 데이터의 장점은?", options: ["데이터 구조가 단순하다", "위상 관계 설명이 용이하다", "중첩 연산이 빠르다", "위성 영상 처리와 잘 맞는다"], answer: 1, explanation: "벡터 데이터는 좌표값(x, y)으로 객체를 표현하여 정밀도가 높고 위상 관계를 정의하기 좋습니다." }],
+            4: [{ id: 401, q: "사진측량에서 중복도를 두는 가장 주된 이유는?", options: ["비행 경로 확인", "사진 축척 계산", "입체시를 통한 지형 판독", "카메라 왜곡 보정"], answer: 2, explanation: "두 장의 사진이 겹쳐야 입체적으로 대상을 볼 수 있으며 시차를 이용해 높이를 계산할 수 있습니다." }],
+            5: [{ id: 501, q: "기본측량 실시 계획을 수립하고 고시하는 주체는?", options: ["지방자치단체장", "국토교통부장관", "국토지리정보원장", "대한측량협회장"], answer: 2, explanation: "기본측량은 국토지리정보원장이 시행하며 필요한 경우 국토교통부장관의 승인을 얻습니다." }]
+        };
+
+        let appState = {
+            currentTab: 'dashboard',
+            currentSubject: null,
+            currentQuestionIdx: 0,
+            solvedData: JSON.parse(localStorage.getItem('surveyor_solved')) || {},
+            wrongNotes: JSON.parse(localStorage.getItem('surveyor_wrong')) || []
+        };
+
+        window.onload = () => {
+            renderSubjectCards();
+            updateStats();
+            filterConcept(1);
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('text-blue-600', 'bg-blue-50');
+                b.classList.add('text-slate-600');
+            });
+            document.getElementById(`btn-${tabId}`).classList.add('text-blue-600', 'bg-blue-50');
+            if(tabId === 'concept' && window.MathJax) MathJax.typesetPromise();
+            if(tabId === 'study') initStudyMode();
+            if(tabId === 'notes') renderNotes();
+            if(tabId === 'dashboard') updateStats();
+        }
+
+        function filterConcept(subId) {
+            document.querySelectorAll('.concept-filter-btn').forEach(btn => {
+                btn.classList.replace('bg-blue-600', 'bg-white');
+                btn.classList.replace('text-white', 'text-slate-600');
+            });
+            const activeBtn = document.querySelector(`.concept-filter-btn[data-id="${subId}"]`);
+            activeBtn.classList.replace('bg-white', 'bg-blue-600');
+            activeBtn.classList.replace('text-slate-600', 'text-white');
+
+            const container = document.getElementById('concept-content');
+            container.innerHTML = CONCEPT_DATA[subId].map(item => `
+                <div class="concept-card bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                    <span class="text-xs font-bold text-blue-500 uppercase tracking-wider">${item.category}</span>
+                    <h3 class="text-lg font-bold text-slate-900">${item.title}</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">${item.details}</p>
+                    <div class="formula-box rounded-lg mt-2">
+                        <div class="text-base text-slate-800">${item.formula}</div>
+                    </div>
+                </div>
+            `).join('');
+            if(window.MathJax) MathJax.typesetPromise();
+        }
+
+        function renderSubjectCards() {
+            const container = document.getElementById('subject-cards');
+            container.innerHTML = SUBJECTS.map(sub => {
+                const solvedCount = appState.solvedData[sub.id]?.length || 0;
+                const progress = Math.round((solvedCount / sub.total) * 100);
+                return `
+                    <div onclick="appState.currentSubject=SUBJECTS.find(s=>s.id===${sub.id}); switchTab('study')" class="bg-white p-6 rounded-2xl border hover:shadow-lg transition-all cursor-pointer">
+                        <div class="flex justify-between mb-4">
+                            <span class="text-xs font-bold text-slate-400">제 ${sub.id}과목</span>
+                            <span class="text-xs font-bold text-blue-500">${sub.total}문항</span>
+                        </div>
+                        <h4 class="font-bold text-lg mb-3">${sub.name}</h4>
+                        <div class="w-full bg-slate-100 h-1.5 rounded-full mb-2">
+                            <div class="bg-blue-500 h-1.5 rounded-full" style="width: ${progress}%"></div>
+                        </div>
+                        <span class="text-xs text-slate-400">진행률 ${progress}%</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            let totalSolved = 0;
+            SUBJECTS.forEach(s => totalSolved += (appState.solvedData[s.id]?.length || 0));
+            const totalProgress = Math.round((totalSolved / 5000) * 100);
+            document.getElementById('stat-total-progress').innerText = `${totalProgress}%`;
+            document.getElementById('bar-total-progress').style.width = `${totalProgress}%`;
+            document.getElementById('stat-solved-count').innerText = `${totalSolved.toLocaleString()} / 5,000`;
+            document.getElementById('stat-wrong-count').innerText = appState.wrongNotes.length;
+        }
+
+        function initStudyMode() {
+            const selector = document.getElementById('subject-selector');
+            const display = document.getElementById('question-display');
+            const footer = document.getElementById('study-footer');
+            if (!appState.currentSubject) {
+                selector.classList.remove('hidden');
+                display.classList.add('hidden');
+                footer.classList.add('hidden');
+                selector.innerHTML = SUBJECTS.map(sub => `
+                    <button onclick="appState.currentSubject=SUBJECTS.find(s=>s.id===${sub.id}); appState.currentQuestionIdx=0; initStudyMode();" class="p-6 border rounded-xl hover:bg-blue-50 text-left transition-all">
+                        <h4 class="font-bold text-slate-800">${sub.name}</h4>
+                        <p class="text-xs text-slate-400 mt-2">필기 기출 집중 풀이</p>
+                    </button>
+                `).join('');
+            } else {
+                selector.classList.add('hidden');
+                display.classList.remove('hidden');
+                footer.classList.remove('hidden');
+                loadQuestion();
+            }
+        }
+
+        function loadQuestion() {
+            const subId = appState.currentSubject.id;
+            const q = QUESTION_BANK[subId][appState.currentQuestionIdx % QUESTION_BANK[subId].length];
+            document.getElementById('study-subject-name').innerText = appState.currentSubject.name;
+            document.getElementById('study-progress-text').innerText = `${appState.currentQuestionIdx + 1} / ${appState.currentSubject.total}`;
+            document.getElementById('q-text').innerText = q.q;
+            document.getElementById('q-options').innerHTML = q.options.map((opt, idx) => `
+                <button onclick="window.currentSelectedOption=${idx}; document.querySelectorAll('.q-opt').forEach(el=>el.classList.remove('border-blue-500','bg-blue-50')); this.classList.add('border-blue-500','bg-blue-50')" class="q-opt w-full text-left p-4 rounded-xl border flex items-center gap-4 transition-all">
+                    <span class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-500">${idx + 1}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+            document.getElementById('q-explanation').classList.add('hidden');
+            window.currentSelectedOption = null;
+        }
+
+        function checkAnswer() {
+            if (window.currentSelectedOption === null) return;
+            const subId = appState.currentSubject.id;
+            const q = QUESTION_BANK[subId][appState.currentQuestionIdx % QUESTION_BANK[subId].length];
+            const isCorrect = window.currentSelectedOption === q.answer;
+            const opts = document.querySelectorAll('.q-opt');
+            opts[q.answer].classList.add('bg-green-100', 'border-green-500', 'text-green-700');
+            if (!isCorrect) {
+                opts[window.currentSelectedOption].classList.add('bg-red-100', 'border-red-500', 'text-red-700');
+                if (!appState.wrongNotes.some(n => n.question.id === q.id)) {
+                    appState.wrongNotes.push({ subjectId: subId, question: q });
+                    localStorage.setItem('surveyor_wrong', JSON.stringify(appState.wrongNotes));
+                }
+            }
+            document.getElementById('explanation-text').innerText = q.explanation;
+            document.getElementById('q-explanation').classList.remove('hidden');
+            if (!appState.solvedData[subId]) appState.solvedData[subId] = [];
+            if (!appState.solvedData[subId].includes(q.id)) {
+                appState.solvedData[subId].push(q.id);
+                localStorage.setItem('surveyor_solved', JSON.stringify(appState.solvedData));
+            }
+        }
+
+        function nextQuestion() { appState.currentQuestionIdx++; loadQuestion(); }
+        function prevQuestion() { if(appState.currentQuestionIdx > 0) { appState.currentQuestionIdx--; loadQuestion(); } }
+
+        function renderNotes() {
+            const container = document.getElementById('notes-container');
+            document.getElementById('note-count').innerText = appState.wrongNotes.length;
+            if (appState.wrongNotes.length === 0) {
+                container.innerHTML = `<div class="bg-white p-12 text-center text-slate-400 rounded-2xl border-2 border-dashed">오답이 없습니다. 훌륭합니다!</div>`;
+                return;
+            }
+            container.innerHTML = appState.wrongNotes.map((note, idx) => `
+                <div class="bg-white p-6 rounded-xl border space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-red-500 px-2 py-1 bg-red-50 rounded">${SUBJECTS.find(s=>s.id===note.subjectId).name}</span>
+                        <button onclick="appState.wrongNotes.splice(${idx},1); localStorage.setItem('surveyor_wrong',JSON.stringify(appState.wrongNotes)); renderNotes();" class="text-slate-300 hover:text-red-500"><i class="fas fa-trash"></i></button>
+                    </div>
+                    <p class="font-bold">${note.question.q}</p>
+                    <div class="text-sm p-4 bg-slate-50 rounded-lg"><p class="text-blue-600 font-medium">정답 해설: ${note.question.explanation}</p></div>
+                </div>
+            `).join('');
+        }
+
+        function clearNotes() { if(confirm('오답노트를 초기화할까요?')) { appState.wrongNotes=[]; localStorage.setItem('surveyor_wrong',JSON.stringify([])); renderNotes(); } }
+    </script>
+</body>
+</html>
